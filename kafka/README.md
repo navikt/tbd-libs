@@ -7,7 +7,7 @@ Noen ting er bare greit å få med på kjøpet!
 
 Les vanlige topics med `RecordConsumer`. Den committer bare meldinger som er ferdig behandlet, så ingen meldinger blir hoppet over.
 
-Rapid-apper registrerer konsumenten på rapiden med `RapidsConnection.register`, som tar seg av tråden og stoppen. Se [README-en for rapids-and-rivers](../rapids-and-rivers/README.md#lese-andre-topics-med-recordconsumer). Andre apper gjør det selv, som i eksempelet under.
+Rapid-apper registrerer konsumenten på rapiden, se [rapids-and-rivers](../rapids-and-rivers/README.md#lese-andre-topics-med-recordconsumer).
 
 ```kotlin
 private val config = AivenConfig.default
