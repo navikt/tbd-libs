@@ -1,8 +1,11 @@
 package com.github.navikt.tbd_libs.kafka
 
 import org.apache.kafka.clients.admin.AdminClient
+import org.apache.kafka.clients.consumer.ConsumerConfig
+import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.apache.kafka.clients.consumer.KafkaConsumer
 import org.apache.kafka.clients.producer.KafkaProducer
+import org.apache.kafka.common.serialization.Deserializer
 import org.apache.kafka.common.serialization.StringDeserializer
 import org.apache.kafka.common.serialization.StringSerializer
 import java.util.*
@@ -44,4 +47,29 @@ class ConsumerProducerFactory(
     }
 
     fun adminClient(properties: Properties = Properties()): AdminClient = AdminClient.create(config.adminConfig(properties))
+
+    fun createRecordConsumer(
+        groupId: String,
+        topics: List<String>,
+        properties: Properties = Properties(),
+        håndterer: (ConsumerRecord<String, String>) -> Unit,
+    ): RecordConsumer<String, String> = createRecordConsumer(groupId, topics, StringDeserializer(), StringDeserializer(), properties, håndterer)
+
+    fun <K, V> createRecordConsumer(
+        groupId: String,
+        topics: List<String>,
+        keyDeserializer: Deserializer<K>,
+        valueDeserializer: Deserializer<V>,
+        properties: Properties = Properties(),
+        håndterer: (ConsumerRecord<K, V>) -> Unit,
+    ): RecordConsumer<K, V> {
+        require(properties[ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG]?.toString()?.toBoolean() != true) {
+            "RecordConsumer committer selv og støtter ikke ${ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG}=true"
+        }
+        val consumerConfig =
+            config.consumerConfig(groupId, properties).apply {
+                put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "false")
+            }
+        return RecordConsumer(KafkaConsumer(consumerConfig, keyDeserializer, valueDeserializer), topics, håndterer)
+    }
 }

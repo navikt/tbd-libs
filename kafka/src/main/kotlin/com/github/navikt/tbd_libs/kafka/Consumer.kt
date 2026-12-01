@@ -42,6 +42,9 @@ fun AdminClient.findOffsetsForTime(
     return findOffsets(partitions, OffsetSpec.forTimestamp(timestamp))
 }
 
+@Deprecated(
+    "Committer ikke og håndterer ikke feil. Bruk RecordConsumer fra ConsumerProducerFactory.createRecordConsumer.",
+)
 fun <K, V> KafkaConsumer<K, V>.poll(
     until: () -> Boolean = { true },
     block: (ConsumerRecords<K, V>) -> Unit,
