@@ -12,9 +12,7 @@ En test starter med å "ta" en topic slik at ingen
 andre tester kan bruke den samme.
 Testen avsluttes med at topicen gis tilbake slik at andre tester kan bruke den.
 
-Er miljøvariabelen `TEST_KAFKA_BOOTSTRAP_SERVERS` satt, startes ingen container.
-Da brukes Kafka på den adressen, og topicene får et unikt prefiks per kjøring.
-Det gjør at testene kan kjøre der Docker ikke er tilgjengelig, for eksempel i sandkassen til en kodeagent.
+Er miljøvariabelen `TEST_KAFKA_BOOTSTRAP_SERVERS` satt, brukes Kafka på den adressen i stedet for en container.
 
 ## Eksempel
 

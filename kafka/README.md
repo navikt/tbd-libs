@@ -5,7 +5,7 @@ Noen ting er bare greit å få med på kjøpet!
 
 ## Komme i gang
 
-Les vanlige topics med `RecordConsumer`. Den committer bare meldinger som er ferdig behandlet, også når en melding feiler, så ingen meldinger blir hoppet over.
+Les vanlige topics med `RecordConsumer`. Den committer bare meldinger som er ferdig behandlet, så ingen meldinger blir hoppet over.
 
 ```kotlin
 private val config = AivenConfig.default
@@ -39,25 +39,10 @@ fun main() {
 }
 ```
 
-Med andre deserializere, for eksempel Avro, bruker du varianten som tar imot `keyDeserializer` og `valueDeserializer`.
-
-### Dette gjør `RecordConsumer`
-
-- Etter hver `poll` committer den posisjonen etter siste melding som håndtereren er ferdig med, for hver partisjon.
-- Kaster håndtereren en feil, committer `run()` det som er ferdig behandlet, lukker consumeren og kaster feilen videre. En commit som feiler, håndteres på samme måte.
-- `stop()` kan kalles fra en annen tråd. Meldingen som er i gang, blir ferdig. Resten av batchen behandles ikke. Det som er behandlet, committes før `run()` returnerer.
-- `enable.auto.commit` er alltid `false`. Setter appen den til `true`, kaster `createRecordConsumer` en feil.
-- Håndtereren får alle meldinger, også de med `null` som verdi.
-
 ### Dette har appen ansvaret for
 
-- Å kjøre `run()` i sin egen tråd eller coroutine. `run()` blokkerer.
-- Å kalle `stop()` når poden stopper, for eksempel fra `onShutdown` eller en shutdown-hook.
-- Å stoppe poden når `run()` kaster en feil, for eksempel med `rapidsConnection.stop()` eller `exitProcess`. Ellers står appen og ser frisk ut uten å lese noe.
-- Å sende ferdig det håndtereren sender, med `send(...).get()` eller `flush()`, før håndtereren returnerer. Lag produceren med `withShutdownHook = false` og lukk den etter at konsumenten har stoppet.
+- Å kjøre `run()` i en egen tråd eller coroutine og kalle `stop()` når poden stopper.
+- Å stoppe poden når `run()` kaster en feil.
+- Å sende ferdig det håndtereren sender før den returnerer, og å lukke produceren først etter at konsumenten har stoppet.
 - MDC og metrikker.
-- At håndtereren tåler at en melding leses på nytt. Stopper poden midt i en batch, leses meldingene fra siste commit en gang til.
-
-## Utdatert: `KafkaConsumer.poll`
-
-`KafkaConsumer.poll(until, block)` er `@Deprecated`. Den committer ikke og håndterer ikke feil, og med auto-commit hopper den over meldinger når noe feiler. Bruk `RecordConsumer`.
+- At håndtereren tåler at en melding leses på nytt.
