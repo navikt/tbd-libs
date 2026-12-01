@@ -5,10 +5,16 @@ import org.testcontainers.DockerClientFactory
 import org.testcontainers.kafka.ConfluentKafkaContainer
 import org.testcontainers.utility.DockerImageName
 import java.util.Properties
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
+/**
+ * Starter en Kafka-testcontainer. Er miljøvariabelen `TEST_KAFKA_BOOTSTRAP_SERVERS` satt,
+ * brukes Kafka på den adressen i stedet, og topicene får et unikt prefiks per kjøring.
+ */
 class KafkaContainer(
     private val appnavn: String,
+    private val eksterneBootstrapServers: String? = System.getenv("TEST_KAFKA_BOOTSTRAP_SERVERS")?.takeIf { it.isNotBlank() },
 ) {
     private val instance by lazy {
         ConfluentKafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.7.1")).apply {
@@ -31,17 +37,19 @@ class KafkaContainer(
     }
 
     private val topicCount = AtomicInteger(0)
+    private val topicprefiks = if (eksterneBootstrapServers == null) "test.topic" else "test.topic.$appnavn.${UUID.randomUUID()}"
 
     val connectionProperties by lazy {
+        val bootstrapServers = eksterneBootstrapServers ?: instance.bootstrapServers
         Properties().apply {
-            println("Bootstrap servers: ${instance.bootstrapServers}")
-            put(CommonClientConfigs.BOOTSTRAP_SERVERS_CONFIG, instance.bootstrapServers)
+            println("Bootstrap servers: $bootstrapServers")
+            put(CommonClientConfigs.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers)
         }
     }
 
     fun nyTopic(): TestTopic = nyeTopics(1).single()
 
-    fun nyeTopics(antall: Int): List<TestTopic> = (0..<antall).map { TestTopic("test.topic.${topicCount.incrementAndGet()}", connectionProperties) }
+    fun nyeTopics(antall: Int): List<TestTopic> = (0..<antall).map { TestTopic("$topicprefiks.${topicCount.incrementAndGet()}", connectionProperties) }
 
     fun droppTopic(testTopic: TestTopic) {
         droppTopics(listOf(testTopic))
