@@ -7,7 +7,7 @@ Noen ting er bare greit å få med på kjøpet!
 
 Les vanlige topics med `RecordConsumer`. Den committer bare meldinger som er ferdig behandlet, så ingen meldinger blir hoppet over.
 
-Rapid-apper registrerer konsumenten på rapiden, se [rapids-and-rivers](../rapids-and-rivers/README.md#lese-andre-topics-med-recordconsumer).
+Rapid-apper registrerer konsumenten på rapiden med [`record-consumer` i sykepenger-libs](https://github.com/navikt/sykepenger-libs/blob/main/record-consumer/README.md).
 
 ```kotlin
 private val config = AivenConfig.default

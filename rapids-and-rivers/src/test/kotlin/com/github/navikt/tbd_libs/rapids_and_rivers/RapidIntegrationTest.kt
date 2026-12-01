@@ -464,7 +464,7 @@ internal class RapidIntegrationTest {
     }
 }
 
-internal class LocalKafkaConfig(
+private class LocalKafkaConfig(
     private val connectionProperties: Properties,
 ) : Config {
     override fun producerConfig(properties: Properties): Properties =

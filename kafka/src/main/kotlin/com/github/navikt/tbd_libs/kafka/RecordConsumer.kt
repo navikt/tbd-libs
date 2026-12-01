@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class RecordConsumer<K, V> internal constructor(
     private val consumer: KafkaConsumer<K, V>,
-    private val topics: List<String>,
+    val topics: List<String>,
     private val håndterer: (ConsumerRecord<K, V>) -> Unit,
 ) {
     private val running = AtomicBoolean(true)

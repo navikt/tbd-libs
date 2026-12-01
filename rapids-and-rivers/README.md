@@ -36,17 +36,3 @@ class GreetingListener : River.PacketListener {
     }
 }
 ```
-
-## Lese andre topics med RecordConsumer
-
-Registrer en `RecordConsumer` fra `tbd-libs/kafka` på rapiden for å lese en topic utenfor rapiden. Rapiden starter og stopper konsumenten. Lukk en egen producer i `afterStop`.
-
-```kotlin
-val producer = factory.createProducer(withShutdownHook = false)
-val recordConsumer = factory.createRecordConsumer("min-consumergruppe", listOf("min_topic"), properties) { record ->
-    /* gjør noe med meldingen */
-    producer.send(ProducerRecord("annen_topic", record.key(), "svar")).get()
-}
-
-rapidsConnection.register(recordConsumer, afterStop = { producer.close() })
-```
