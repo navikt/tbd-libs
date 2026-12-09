@@ -38,6 +38,7 @@ class SpedisjonClientTest {
         verifiserGET(httpClient)
         assertEquals("ny_søknad", response.value.type)
         assertEquals("fnr", response.value.fnr)
+        assertEquals(emptyList<UUID>(), response.value.aliaser)
     }
 
     @Test
@@ -62,6 +63,7 @@ class SpedisjonClientTest {
         response.value.meldinger.single().also { melding ->
             assertEquals("ny_søknad", melding.type)
             assertEquals("fnr", melding.fnr)
+            assertEquals(listOf(alias), melding.aliaser)
         }
     }
 
@@ -171,6 +173,8 @@ class SpedisjonClientTest {
   "jsonBody": "{ \"id\": \"${UUID.randomUUID()}\", \"status\": \"NY\" }"
 }"""
 
+    private val alias = UUID.randomUUID()
+
     @Language("JSON")
     private val okMeldingerResponse = """{
         "meldinger": [ 
@@ -180,7 +184,8 @@ class SpedisjonClientTest {
               "internDokumentId": "${UUID.randomUUID()}",
               "eksternDokumentId": "${UUID.randomUUID()}",
               "duplikatkontroll": "unik_nøkkel",
-              "jsonBody": "{ \"id\": \"${UUID.randomUUID()}\", \"status\": \"NY\" }"
+              "jsonBody": "{ \"id\": \"${UUID.randomUUID()}\", \"status\": \"NY\" }",
+              "aliaser": ["$alias"]
             }
         ]
 }"""

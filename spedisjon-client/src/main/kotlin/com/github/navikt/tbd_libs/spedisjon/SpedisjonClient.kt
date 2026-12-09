@@ -143,4 +143,6 @@ data class HentMeldingResponse(
     val eksternDokumentId: UUID,
     val duplikatkontroll: String,
     val jsonBody: String,
+    /** Andre interne dokument-ID-er for den samme meldingen, som den også kan slås opp med. Se `MeldingResponse` i Spedisjon. */
+    val aliaser: List<UUID> = emptyList(),
 )
